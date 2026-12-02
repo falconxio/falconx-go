@@ -16,7 +16,14 @@ concurrency:
 jobs:
   build:
     name: Build Docker image
-    runs-on: ubuntu-latest
+    # Only run on RunsOn self-hosted runners for trusted code: pushes, manual
+    # dispatch, and PRs from branches in this repo. Fork PRs are skipped so
+    # untrusted code never executes on the org runner fleet.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    # Same RunsOn runner as kube-deployments build workflows
+    runs-on:
+      - runs-on=${{ github.run_id }}
+      - runner=4core-x64-ubuntu24-build
     timeout-minutes: 15
     steps:
       - name: Checkout
@@ -33,6 +40,8 @@ jobs:
           context: .
           file: ./Dockerfile
           push: false
+          provenance: false
+          platforms: linux/amd64
           tags: falconx-go:${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
