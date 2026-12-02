@@ -3,7 +3,6 @@ package client_examples
 import (
 	"fmt"
 	"log"
-	"time"
 
 	"github.com/falconxio/falconx-go/clients"
 	gosocketio "github.com/graarh/golang-socketio"
